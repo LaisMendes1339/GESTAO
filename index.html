@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 Sistema Ambiental - Consultoria de Campo</title>
+    <!-- Mapas -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Tela de Acesso -->
+    <div id="telaAcesso" class="tela-acesso">
+        <div class="acesso-container">
+            <div class="acesso-card">
+                <div class="logo-acesso">
+                    <i class="fas fa-tree"></i>
+                    <h1>SISTEMA <span>AMBIENTAL</span></h1>
+                    <p class="subtitle">Gestão de Projetos</p>
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-key"></i> Código de Acesso</label>
+                    <input type="password" id="codigoAcesso" placeholder="Digite o código de acesso" maxlength="6">
+                </div>
+                <button id="btnAcessar" class="btn-primary btn-block">
+                    <i class="fas fa-sign-in-alt"></i> ACESSAR SISTEMA
+                </button>
+                <div id="mensagemErro" class="mensagem-erro"></div>
+                <div class="modo-demo">
+                    <i class="fas fa-info-circle"></i> Sistema 100% Offline - Funciona sem internet!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sistema Principal (inicialmente oculto) -->
+    <div id="sistemaPrincipal" style="display: none;">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-leaf"></i>
+                    <h1>CONSULTORIA <span>AMBIENTAL</span></h1>
+                </div>
+                <div class="header-info">
+                    <span id="dataAtual"></span>
+                    <button id="btnSair" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> SAIR
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs-nav">
+            <div class="tabs-container">
+                <button class="tab-btn active" data-tab="dashboard">
+                    <i class="fas fa-home"></i> Dashboard
+                </button>
+                <button class="tab-btn" data-tab="projetos">
+                    <i class="fas fa-project-diagram"></i> Projetos
+                </button>
+                <button class="tab-btn" data-tab="pre-campo">
+                    <i class="fas fa-clipboard-list"></i> Pré-Campo
+                </button>
+                <button class="tab-btn" data-tab="campo">
+                    <i class="fas fa-map-marked-alt"></i> Em Campo
+                </button>
+                <button class="tab-btn" data-tab="pos-campo">
+                    <i class="fas fa-file-alt"></i> Pós-Campo
+                </button>
+                <button class="tab-btn" data-tab="equipe">
+                    <i class="fas fa-users"></i> Equipe
+                </button>
+                <button class="tab-btn" data-tab="financeiro">
+                    <i class="fas fa-dollar-sign"></i> Financeiro
+                </button>
+                <button class="tab-btn" data-tab="materiais">
+                    <i class="fas fa-tools"></i> Materiais
+                </button>
+                <button class="tab-btn" data-tab="relatorios">
+                    <i class="fas fa-chart-bar"></i> Relatórios
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="container">
+            <!-- Dashboard -->
+            <section id="dashboard" class="tab-content active">
+                <h2 class="section-title"><i class="fas fa-home"></i> Dashboard Geral</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalProjetos">0</h3>
+                            <p>Projetos Ativos</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalEquipes">0</h3>
+                            <p>Equipes em Campo</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalOrcamento">R$ 0,00</h3>
+                            <p>Orçamento Total</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon red">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalAlertas">0</h3>
+                            <p>Alertas Ativos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-chart-line"></i> Evolução de Custos</h3>
+                        <div class="chart-container">
+                            <canvas id="chartCustos"></canvas>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-map-marked-alt"></i> Localização das Equipes</h3>
+                        <div id="mapaDashboard" style="height: 300px; width: 100%;"></div>
+                    </div>
+                    <div class="dashboard-card full-width">
+                        <h3><i class="fas fa-bell"></i> Alertas e Notificações</h3>
+                        <div id="listaAlertas" class="alertas-lista">
+                            <p class="text-muted">Nenhum alerta no momento</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projetos -->
+            <section id="projetos" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-project-diagram"></i> Gestão de Projetos</h2>
+                <div class="action-bar">
+                    <button id="btnNovoProjeto" class="btn-primary">
+                        <i class="fas fa-plus"></i> Novo Projeto
+                    </button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchProjetos" placeholder="Buscar projetos...">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="tabelaProjetos">
+                        <thead>
+                            <tr>
+                                <th>Projeto</th>
+                                <th>Cliente</th>
+                                <th>Localização</th>
+                                <th>Data Início</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyProjetos">
+                            <!-- Dados carregados dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Detalhes do Projeto (modal inline) -->
+                <div id="detalhesProjeto" class="form-container" style="display: none; margin-top: 30px;">
+                    <h3><i class="fas fa-info-circle"></i> Detalhes do Projeto</h3>
+                    <div id="conteudoDetalhesProjeto"></div>
+                    <div class="form-actions">
+                        <button id="btnFecharDetalhes" class="btn-secondary">
+                            <i class="fas fa-times"></i> Fechar
+                        </button>
+                        <button id="btnEditarProjeto" class="btn-warning">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pré-Campo -->
+            <section id="pre-campo" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-clipboard-list"></i> Planejamento Pré-Campo</h2>
+                <div class="form-container">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fas fa-project-diagram"></i> Projeto</label>
+                            <select id="projetoPreCampo">
+                                <option value="">Selecione um projeto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-file-alt"></i> Checklist de Planejamento</label>
+                            <div class="checklist">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="licencas">
+                                    <span>Licenças e Autorizações</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="metodologia">
+                                    <span>Metodologia de Campo</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="roteiro">
+                                    <span>Roteiro de Atividades</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="materiais">
+                                    <span>Materiais e Equipamentos</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="riscos">
+                                    <span>Análise de Riscos</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="custos">
+                                    <span>Previsão de Custos</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="checklistPreCampo" value="equipe">
+                                    <span>Designação da Equipe</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-money-bill-wave"></i> Previsão de Custos (R$)</label>
+                            <input type="number" id="custoPrevisto" placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-users"></i> Equipe Designada</label>
+                            <select id="equipePreCampo" multiple>
+                                <option value="">Selecione os colaboradores</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-sticky-note"></i> Observações</label>
+                            <textarea id="obsPreCampo" rows="4" placeholder="Observações sobre o planejamento..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="btnSalvarPreCampo" class="btn-primary">
+                            <i class="fas fa-save"></i> Salvar Planejamento
+                        </button>
+                        <button id="btnGerarChecklistPDF" class="btn-secondary">
+                            <i class="fas fa-file-pdf"></i> Gerar Checklist PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Histórico de Planejamentos -->
+                <div id="historicoPreCampo" class="form-container" style="display: none; margin-top: 30px;">
+                    <h3><i class="fas fa-history"></i> Planejamentos Salvos</h3>
+                    <div id="listaPlanejamentos"></div>
+                </div>
+            </section>
+
+            <!-- Em Campo -->
+            <section id="campo" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-map-marked-alt"></i> Registro em Campo</h2>
+                <div class="form-container">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fas fa-project-diagram"></i> Projeto</label>
+                            <select id="projetoCampo">
+                                <option value="">Selecione um projeto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-check"></i> Início do Campo</label>
+                            <input type="date" id="dataInicioCampo">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-times"></i> Previsão de Término</label>
+                            <input type="date" id="dataFimPrevista">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-plus"></i> Término Real</label>
+                            <input type="date" id="dataFimReal">
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-exclamation-triangle"></i> Observação (caso não finalize na data prevista)</label>
+                            <textarea id="obsNaoFinalizado" rows="3" placeholder="Descreva o motivo do atraso e nova previsão..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-day"></i> Data do Registro</label>
+                            <input type="date" id="dataCampo">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-user-clock"></i> Check-in/Check-out</label>
+                            <div class="time-controls">
+                                <button id="btnCheckIn" class="btn-success">
+                                    <i class="fas fa-sign-in-alt"></i> Check-in
+                                </button>
+                                <button id="btnCheckOut" class="btn-danger" disabled>
+                                    <i class="fas fa-sign-out-alt"></i> Check-out
+                                </button>
+                                <span id="tempoTrabalhado">00:00:00</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-tachometer-alt"></i> Quilometragem</label>
+                            <div class="km-inputs">
+                                <input type="number" id="kmInicial" placeholder="KM Inicial">
+                                <input type="number" id="kmFinal" placeholder="KM Final">
+                                <div class="km-total">
+                                    <strong>Total:</strong> <span id="kmTotal">0</span> km
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-gas-pump"></i> Combustível (Litros)</label>
+                            <input type="number" id="combustivelLitros" placeholder="Litros" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt"></i> Coordenadas GPS</label>
+                            <div class="gps-controls">
+                                <button id="btnCapturarGPS" class="btn-info">
+                                    <i class="fas fa-location-arrow"></i> Capturar Localização
+                                </button>
+                                <div class="gps-display">
+                                    <span id="coordenadasDisplay">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-images"></i> Fotos e Mídias</label>
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Arraste arquivos ou clique para enviar</p>
+                                <input type="file" id="uploadFiles" multiple accept="image/*,video/*,audio/*">
+                            </div>
+                            <div id="previewMidas" class="preview-midias"></div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-receipt"></i> Gastos do Dia</label>
+                            <div id="listaGastos" class="gastos-lista">
+                                <button id="btnAddGasto" class="btn-add">
+                                    <i class="fas fa-plus"></i> Adicionar Gasto
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-tools"></i> Materiais Utilizados</label>
+                            <div id="listaMateriais" class="materiais-lista">
+                                <button id="btnAddMaterial" class="btn-add">
+                                    <i class="fas fa-plus"></i> Adicionar Material
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-sticky-note"></i> Observações Técnicas</label>
+                            <textarea id="obsCampo" rows="4" placeholder="Observações técnicas e ambientais..."></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="btnSalvarCampo" class="btn-primary">
+                            <i class="fas fa-save"></i> Salvar Registro
+                        </button>
+                        <button id="btnSalvarOffline" class="btn-warning">
+                            <i class="fas fa-cloud-download-alt"></i> Salvar Offline
+                        </button>
+                        <button id="btnGerarRelatorioCampoPDF" class="btn-secondary">
+                            <i class="fas fa-file-pdf"></i> Gerar Relatório PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Histórico de Registros em Campo -->
+                <div id="historicoCampo" class="form-container" style="display: none; margin-top: 30px;">
+                    <h3><i class="fas fa-history"></i> Registros em Campo Salvos</h3>
+                    <div id="listaRegistrosCampo"></div>
+                </div>
+            </section>
+
+            <!-- Pós-Campo -->
+            <section id="pos-campo" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-file-alt"></i> Consolidação Pós-Campo</h2>
+                <div class="form-container">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fas fa-project-diagram"></i> Projeto</label>
+                            <select id="projetoPosCampo">
+                                <option value="">Selecione um projeto</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-chart-pie"></i> Resumo Financeiro</label>
+                            <div class="financeiro-resumo">
+                                <div class="resumo-item">
+                                    <span>Orçamento Previsto:</span>
+                                    <strong id="orcamentoPrevisto">R$ 0,00</strong>
+                                </div>
+                                <div class="resumo-item">
+                                    <span>Custo Real:</span>
+                                    <strong id="custoReal">R$ 0,00</strong>
+                                </div>
+                                <div class="resumo-item">
+                                    <span>Diferença:</span>
+                                    <strong id="diferencaCusto" class="diferenca">R$ 0,00</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <h4><i class="fas fa-box-open"></i> Entrega de Material</h4>
+                            <div class="entrega-material">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" id="checkEntregaMaterial">
+                                    <span><strong>Confirmo que todos os materiais foram devolvidos à empresa</strong></span>
+                                </label>
+                                <div id="comprovanteEntrega" style="display: none; margin-top: 15px;">
+                                    <label><i class="fas fa-file-image"></i> Upload de Comprovante (Foto/Documento)</label>
+                                    <div class="upload-area" id="uploadComprovante">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <p>Arraste ou clique para enviar comprovante de devolução</p>
+                                        <input type="file" id="fileComprovante" accept="image/*,.pdf">
+                                    </div>
+                                    <div id="previewComprovante" class="preview-midias"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-file-alt"></i> Relatório Técnico</label>
+                            <textarea id="relatorioTecnico" rows="6" placeholder="Digite o relatório técnico completo..."></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-lightbulb"></i> Lições Aprendidas</label>
+                            <textarea id="licoesAprendidas" rows="4" placeholder="Registre as lições aprendidas..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fas fa-star"></i> Avaliação do Projeto</label>
+                            <div class="rating">
+                                <input type="radio" id="star5" name="rating" value="5">
+                                <label for="star5"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1"><i class="fas fa-star"></i></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button id="btnSalvarEntrega" class="btn-primary">
+                            <i class="fas fa-save"></i> Salvar Entrega de Material
+                        </button>
+                        <button id="btnGerarRelatorioPosPDF" class="btn-secondary">
+                            <i class="fas fa-file-pdf"></i> Gerar Relatório Completo
+                        </button>
+                        <button id="btnAprovarProjeto" class="btn-success">
+                            <i class="fas fa-check-circle"></i> Aprovar Projeto
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Histórico de Entregas -->
+                <div id="historicoPosCampo" class="form-container" style="display: none; margin-top: 30px;">
+                    <h3><i class="fas fa-history"></i> Entregas de Material Registradas</h3>
+                    <div id="listaEntregas"></div>
+                </div>
+            </section>
+
+            <!-- Equipe -->
+            <section id="equipe" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-users"></i> Gestão de Equipe</h2>
+                <div class="action-bar">
+                    <button id="btnNovoColaborador" class="btn-primary">
+                        <i class="fas fa-plus"></i> Novo Colaborador
+                    </button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchEquipe" placeholder="Buscar colaboradores...">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="tabelaEquipe">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Função</th>
+                                <th>Especialidade</th>
+                                <th>Disponibilidade</th>
+                                <th>Projetos</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyEquipe">
+                            <!-- Dados carregados dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Financeiro -->
+            <section id="financeiro" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-dollar-sign"></i> Controle Financeiro</h2>
+                <div class="action-bar">
+                    <div class="form-group" style="min-width: 300px;">
+                        <label><i class="fas fa-filter"></i> Filtrar por Projeto</label>
+                        <select id="filtroProjetoFinanceiro">
+                            <option value="">Todos os Projetos</option>
+                        </select>
+                    </div>
+                    <button id="btnAplicarFiltroFinanceiro" class="btn-primary">
+                        <i class="fas fa-search"></i> Aplicar Filtro
+                    </button>
+                </div>
+                <div class="financeiro-grid">
+                    <div class="financeiro-card">
+                        <h3><i class="fas fa-chart-bar"></i> Dashboard Financeiro</h3>
+                        <div class="financeiro-stats">
+                            <div class="stat-item">
+                                <span>Total Geral:</span>
+                                <strong id="totalGeral">R$ 0,00</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Combustível:</span>
+                                <strong id="totalCombustivel">R$ 0,00</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Diárias:</span>
+                                <strong id="totalDias">R$ 0,00</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Alimentação:</span>
+                                <strong id="totalAlimentacao">R$ 0,00</strong>
+                            </div>
+                            <div class="stat-item">
+                                <span>Hospedagem:</span>
+                                <strong id="totalHospedagem">R$ 0,00</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="financeiro-card">
+                        <h3><i class="fas fa-file-invoice-dollar"></i> Lançamentos Recentes</h3>
+                        <div id="lancamentosRecentes" class="lancamentos-lista">
+                            <p class="text-muted">Nenhum lançamento recente</p>
+                        </div>
+                    </div>
+                    <div class="financeiro-card full-width">
+                        <h3><i class="fas fa-chart-pie"></i> Distribuição de Custos</h3>
+                        <div class="chart-container">
+                            <canvas id="chartDistribuicao"></canvas>
+                        </div>
+                    </div>
+                    <div class="financeiro-card full-width">
+                        <h3><i class="fas fa-project-diagram"></i> Financeiro por Projeto</h3>
+                        <div class="table-container">
+                            <table id="tabelaFinanceiroProjeto">
+                                <thead>
+                                    <tr>
+                                        <th>Projeto</th>
+                                        <th>Cliente</th>
+                                        <th>Orçamento</th>
+                                        <th>Custo Real</th>
+                                        <th>Diferença</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyFinanceiroProjeto">
+                                    <!-- Dados carregados dinamicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Materiais -->
+            <section id="materiais" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-tools"></i> Gestão de Materiais e Equipamentos</h2>
+                <div class="action-bar">
+                    <button id="btnNovoEquipamento" class="btn-primary">
+                        <i class="fas fa-plus"></i> Novo Equipamento
+                    </button>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchMateriais" placeholder="Buscar equipamentos...">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="tabelaMateriais">
+                        <thead>
+                            <tr>
+                                <th>Equipamento</th>
+                                <th>Tipo</th>
+                                <th>Total</th>
+                                <th>Disponível</th>
+                                <th>Em Uso</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyMateriais">
+                            <!-- Dados carregados dinamicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Relatórios -->
+            <section id="relatorios" class="tab-content">
+                <h2 class="section-title"><i class="fas fa-chart-bar"></i> Relatórios e Análises</h2>
+                <div class="relatorios-grid">
+                    <div class="relatorio-card">
+                        <h3><i class="fas fa-filter"></i> Filtros</h3>
+                        <div class="filtro-form">
+                            <div class="form-group">
+                                <label>Período</label>
+                                <input type="date" id="dataInicioRel">
+                                <input type="date" id="dataFimRel">
+                            </div>
+                            <div class="form-group">
+                                <label>Projeto</label>
+                                <select id="projetoRelatorio">
+                                    <option value="">Todos os Projetos</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Tipo de Relatório</label>
+                                <select id="tipoRelatorio">
+                                    <option value="completo">Relatório Completo</option>
+                                    <option value="financeiro">Financeiro</option>
+                                    <option value="operacional">Operacional</option>
+                                    <option value="comparativo">Comparativo</option>
+                                </select>
+                            </div>
+                            <button id="btnGerarRelatorioFiltro" class="btn-primary btn-block">
+                                <i class="fas fa-search"></i> Gerar Relatório
+                            </button>
+                            <button id="btnGerarPDFRelatorio" class="btn-secondary btn-block" style="margin-top: 10px;">
+                                <i class="fas fa-file-pdf"></i> Gerar PDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relatorio-card full-width">
+                        <h3><i class="fas fa-file-alt"></i> Resultados</h3>
+                        <div id="resultadoRelatorio" class="relatorio-resultado">
+                            <p class="text-muted">Selecione os filtros e clique em "Gerar Relatório"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <p>&copy; 2026 Consultoria Ambiental - Sistema de Gestão de Trabalhos de Campo</p>
+                <p>100% Offline - Armazenamento Local - Nenhuma Conexão Necessária</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Novo Projeto -->
+    <div id="modalNovoProjeto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Novo Projeto</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome do Projeto <span class="obrigatorio">*</span></label>
+                        <input type="text" id="nomeProjeto" placeholder="Ex: Monitoramento Florestal - APA" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cliente <span class="obrigatorio">*</span></label>
+                        <input type="text" id="clienteProjeto" placeholder="Nome do cliente" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Localização</label>
+                        <input type="text" id="localizacaoProjeto" placeholder="Endereço ou coordenadas">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Serviço</label>
+                        <select id="tipoServicoProjeto">
+                            <option value="monitoramento">Monitoramento Ambiental</option>
+                            <option value="avaliacao">Avaliação de Impacto</option>
+                            <option value="licenciamento">Licenciamento Ambiental</option>
+                            <option value="recuperacao">Recuperação de Áreas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Data Início</label>
+                        <input type="date" id="dataInicioProjeto">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Fim</label>
+                        <input type="date" id="dataFimProjeto">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Orçamento (R$)</label>
+                        <input type="number" id="orcamentoProjeto" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal">Cancelar</button>
+                <button id="btnSalvarProjeto" class="btn-primary">
+                    <i class="fas fa-save"></i> <span>Salvar Projeto</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Projeto -->
+    <div id="modalEditarProjeto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Editar Projeto</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editProjetoId">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome do Projeto <span class="obrigatorio">*</span></label>
+                        <input type="text" id="editNomeProjeto" placeholder="Ex: Monitoramento Florestal - APA" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cliente <span class="obrigatorio">*</span></label>
+                        <input type="text" id="editClienteProjeto" placeholder="Nome do cliente" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Localização</label>
+                        <input type="text" id="editLocalizacaoProjeto" placeholder="Endereço ou coordenadas">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Serviço</label>
+                        <select id="editTipoServicoProjeto">
+                            <option value="monitoramento">Monitoramento Ambiental</option>
+                            <option value="avaliacao">Avaliação de Impacto</option>
+                            <option value="licenciamento">Licenciamento Ambiental</option>
+                            <option value="recuperacao">Recuperação de Áreas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Data Início</label>
+                        <input type="date" id="editDataInicioProjeto">
+                    </div>
+                    <div class="form-group">
+                        <label>Data Fim</label>
+                        <input type="date" id="editDataFimProjeto">
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Orçamento (R$)</label>
+                        <input type="number" id="editOrcamentoProjeto" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="editStatusProjeto">
+                            <option value="planejamento">Planejamento</option>
+                            <option value="em_campo">Em Campo</option>
+                            <option value="concluido">Concluído</option>
+                            <option value="suspenso">Suspenso</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal">Cancelar</button>
+                <button id="btnAtualizarProjeto" class="btn-primary">
+                    <i class="fas fa-save"></i> Atualizar Projeto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Colaborador -->
+    <div id="modalNovoColaborador" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Novo Colaborador</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome Completo <span class="obrigatorio">*</span></label>
+                        <input type="text" id="nomeColaborador" placeholder="Nome completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="emailColaborador" placeholder="email@dominio.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Função</label>
+                        <select id="funcaoColaborador">
+                            <option value="tecnico">Técnico de Campo</option>
+                            <option value="engenheiro">Engenheiro Ambiental</option>
+                            <option value="biologo">Biólogo</option>
+                            <option value="geografo">Geógrafo</option>
+                            <option value="coordenador">Coordenador</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Especialidade</label>
+                        <input type="text" id="especialidadeColaborador" placeholder="Ex: Botânica, Hidrologia, Geoprocessamento">
+                    </div>
+                    <div class="form-group">
+                        <label>Disponibilidade</label>
+                        <label class="switch">
+                            <input type="checkbox" id="disponibilidadeColaborador" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal">Cancelar</button>
+                <button id="btnSalvarColaborador" class="btn-primary">Salvar Colaborador</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Equipamento -->
+    <div id="modalNovoEquipamento" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-toolbox"></i> Novo Equipamento</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Nome do Equipamento <span class="obrigatorio">*</span></label>
+                        <input type="text" id="nomeEquipamento" placeholder="Ex: GPS Garmin, Drone DJI" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="tipoEquipamento">
+                            <option value="gps">GPS</option>
+                            <option value="drone">Drone</option>
+                            <option value="camera">Câmera</option>
+                            <option value="sensor">Sensor Ambiental</option>
+                            <option value="coleta">Material de Coleta</option>
+                            <option value="outros">Outros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade Total</label>
+                        <input type="number" id="quantidadeTotal" placeholder="0" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="statusEquipamento">
+                            <option value="ok">OK - Funcionando</option>
+                            <option value="manutencao">Em Manutenção</option>
+                            <option value="danificado">Danificado</option>
+                            <option value="perdido">Perdido</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Observações</label>
+                        <textarea id="obsEquipamento" rows="3" placeholder="Observações sobre o equipamento..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal">Cancelar</button>
+                <button id="btnSalvarEquipamento" class="btn-primary">Salvar Equipamento</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Gasto -->
+    <div id="modalNovoGasto" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Novo Gasto</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tipo de Gasto <span class="obrigatorio">*</span></label>
+                        <select id="tipoGasto" required>
+                            <option value="combustivel">Combustível</option>
+                            <option value="alimentacao">Alimentação</option>
+                            <option value="hospedagem">Hospedagem</option>
+                            <option value="pedagio">Pedágio</option>
+                            <option value="insumos">Insumos</option>
+                            <option value="imprevistos">Imprevistos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor (R$) <span class="obrigatorio">*</span></label>
+                        <input type="number" id="valorGasto" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Descrição</label>
+                        <textarea id="descGasto" rows="3" placeholder="Descrição do gasto..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal">Cancelar</button>
+                <button id="btnAdicionarGasto" class="btn-primary">Adicionar Gasto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Novo Material -->
+    <div id="modalNovoMaterial" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-plus"></i> Material Utilizado</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Material <span class="obrigatorio">*</span></label>
+                        <select id="materialSelecionado" required>
+                            <option value="">Selecione um material</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantidade <span class="obrigatorio">*</span></label>
+                        <input type="number" id="quantidadeMaterial" placeholder="0" min="1" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Observações</label>
+                        <textarea id="obsMaterial" rows="2" placeholder="Observações..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary close-modal">Cancelar</button>
+                <button id="btnAdicionarMaterial" class="btn-primary">Adicionar Material</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container de Feedback -->
+    <div id="feedbackContainer" class="feedback-container"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
